@@ -6,21 +6,12 @@ Run Refinery migrations via cli.
 
 The binary name for `refinery_cli` is `refinery`.
 
-**[Archives of precompiled binaries for refinery are available for Windows,
-macOS and Linux.](https://github.com/rust-db/refinery/releases/)** Linux and
-Windows binaries are static executables. Users of platforms not explicitly
-mentioned below are advised to download one of these archives.
+Download and extract the [archive for your platform](https://github.com/rust-db/refinery/releases/).
+The release workflow builds archives for x86-64 Linux (static musl), Intel and
+Apple silicon macOS, and x86-64 Windows. Run `./refinery` from the extracted
+directory (`.\refinery.exe` in PowerShell), or place the binary on your `PATH`.
 
-### Debian/Ubuntu
-
-If you're a **Debian** user (or a user of a Debian derivative like **Ubuntu**),
-then refinery can be installed using a binary `.deb` file provided in each
-[refinery_cli release](https://github.com/rust-db/refinery/releases/).
-
-```sh
-$ curl -LO https://github.com/rust-db/refinery/releases/download/0.8.4/refinery_0.8.4_amd64.deb
-$ sudo dpkg -i refinery_0.8.4_amd64.deb
-```
+Some older releases also include Debian packages.
 
 ### Arch Linux
 
