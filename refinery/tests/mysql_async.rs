@@ -316,6 +316,32 @@ mod mysql_async {
     }
 
     #[tokio::test]
+    async fn fails_on_error_in_later_statement_of_migration() {
+        run_test(async {
+            let mut pool =
+                mysql_async::Pool::new("mysql://refinery:root@localhost:3306/refinery_test");
+
+            let migration = Migration::unapplied(
+                "V1__error_in_second_statement",
+                "CREATE TABLE before_error (id INTEGER); \
+                 INSERT INTO no_such_table VALUES (1); \
+                 CREATE TABLE after_error (id INTEGER);",
+            )
+            .unwrap();
+
+            let result = Runner::new(&[migration]).run_async(&mut pool).await;
+
+            assert!(result.is_err());
+            let applied_migrations = pool
+                .get_applied_migrations(DEFAULT_TABLE_NAME)
+                .await
+                .unwrap();
+            assert!(applied_migrations.is_empty());
+        })
+        .await
+    }
+
+    #[tokio::test]
     async fn gets_applied_migrations() {
         run_test(async {
             let mut pool =

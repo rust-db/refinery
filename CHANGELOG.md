@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Changed
+- Require `mysql` 22.0.0 or later: the fix below needs `QueryResult::iter`, which `mysql` 21 does not have.
+### Fixed
+- `mysql`: fail a migration when any of its statements fails. An error in a statement after the first one was discarded and the migration was recorded as applied.
+
 ## [0.10.2] - 2026-12-08
 ### Changed
 - Support `rusqlite` 0.43.x. [#465](https://github.com/rust-db/refinery/pull/465)
