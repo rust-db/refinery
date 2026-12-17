@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
-- Require `mysql` 22.0.0 or later: the fix below needs `QueryResult::iter`, which `mysql` 21 does not have.
+- Require `mysql` 23.0.0 or later. Earlier versions were allowed but could not be used, as they do not have the `minimal` feature.
 ### Fixed
 - `mysql`: fail a migration when any of its statements fails. An error in a statement after the first one was discarded and the migration was recorded as applied.
 
