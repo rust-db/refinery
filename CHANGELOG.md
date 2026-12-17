@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- `mysql`: log the number of the statement that failed if it is not the first one of a migration.
 ### Changed
 - Require `mysql` 23.0.0 or later. Earlier versions were allowed but could not be used, as they do not have the `minimal` feature.
 ### Fixed

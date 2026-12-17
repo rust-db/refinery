@@ -51,10 +51,21 @@ fn execute_queries<'a, T: Iterator<Item = &'a str>>(
         // the result unread would discard the error of every statement
         // after the first one.
         let mut result = transaction.query_iter(query)?;
+        let mut statement = 1;
         while let Some(result_set) = result.iter() {
             for row in result_set {
-                row?;
+                if let Err(err) = row {
+                    // The number is only exact without `CALL`, as a stored
+                    // procedure may return more than one result set.
+                    if statement > 1 {
+                        log::error!(
+                            "statement {statement} failed, the statements before it may already be committed: {err}"
+                        );
+                    }
+                    return Err(err);
+                }
             }
+            statement += 1;
         }
         count += 1;
     }
