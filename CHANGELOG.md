@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- `mysql`: log the number of the statement that failed if it is not the first one of a migration.
+### Changed
+- Require `mysql` 23.0.0 or later. Earlier versions were allowed but could not be used, as they do not have the `minimal` feature.
+### Fixed
+- `mysql`: fail a migration when any of its statements fails. An error in a statement after the first one was discarded and the migration was recorded as applied.
+
 ## [0.10.2] - 2026-12-08
 ### Changed
 - Support `rusqlite` 0.43.x. [#465](https://github.com/rust-db/refinery/pull/465)

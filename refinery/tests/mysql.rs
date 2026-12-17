@@ -296,6 +296,49 @@ mod mysql {
         });
     }
 
+    fn get_migration_with_error_in_second_statement() -> Migration {
+        Migration::unapplied(
+            "V1__error_in_second_statement",
+            "CREATE TABLE before_error (id INTEGER); \
+             INSERT INTO no_such_table VALUES (1); \
+             CREATE TABLE after_error (id INTEGER);",
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn fails_on_error_in_later_statement_of_migration() {
+        run_test(|| {
+            let opts = mysql::Opts::from_url("mysql://refinery:root@localhost:3306/refinery_test")
+                .unwrap();
+            let mut conn = mysql::Conn::new(opts).unwrap();
+
+            let result =
+                Runner::new(&[get_migration_with_error_in_second_statement()]).run(&mut conn);
+
+            assert!(result.is_err());
+            let applied_migrations = conn.get_applied_migrations(DEFAULT_TABLE_NAME).unwrap();
+            assert!(applied_migrations.is_empty());
+        });
+    }
+
+    #[test]
+    fn fails_on_error_in_later_statement_of_migration_pooled() {
+        run_test(|| {
+            let opts = mysql::Opts::from_url("mysql://refinery:root@localhost:3306/refinery_test")
+                .unwrap();
+            let pool = mysql::Pool::new(opts).unwrap();
+            let mut conn = pool.get_conn().unwrap();
+
+            let result =
+                Runner::new(&[get_migration_with_error_in_second_statement()]).run(&mut conn);
+
+            assert!(result.is_err());
+            let applied_migrations = conn.get_applied_migrations(DEFAULT_TABLE_NAME).unwrap();
+            assert!(applied_migrations.is_empty());
+        });
+    }
+
     /// maintain this test still here for self referencing purposes, Mysql doesn't support well transactions
     /// TODO: maybe uncomment it one day when MySQL does :D
     // #[test]

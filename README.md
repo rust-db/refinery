@@ -119,6 +119,12 @@ refinery works by creating a table that keeps all the applied migrations' versio
 By default, refinery runs each migration in a single transaction. Alternatively, you can also configure refinery to wrap the entire execution of all migrations in a single transaction by setting [set_grouped](https://docs.rs/refinery/latest/refinery/struct.Runner.html#method.set_grouped) to true.
 The rust crate intentionally ignores new migration files until your sourcecode is rebuild. This prevents accidental migrations and altering the database schema without any code changes. We can also bake the migrations into the binary, so no additional files are needed when deployed.
 
+### Failed migrations on MySQL
+
+MySQL commits implicitly on statements that change the schema, such as `CREATE TABLE` or `ALTER TABLE`, and the statements after them are no longer part of the transaction. A migration that fails halfway, or a run with `set_grouped`, is therefore not rolled back completely: the changes already made stay in the database, while the failed migration is not recorded as applied. Running it again may then fail, for example because a table already exists.
+
+To avoid this, use a separate migration for each statement that changes the schema. If a migration did fail halfway, undo its changes by hand before running it again. With the `mysql` driver, the number of the statement that failed is logged if it is not the first one.
+
 ### Rollback
 
 refinery's design was based on [flyway](https://flywaydb.org/) and so, it shares its earlier [philosophy](https://web.archive.org/web/20191226033347/https://flywaydb.org/documentation/command/undo#important-notes) on undo/rollback migrations. 

@@ -40,6 +40,39 @@ fn query_applied_migrations(
     Ok(applied)
 }
 
+fn execute_queries<'a, T: Iterator<Item = &'a str>>(
+    mut transaction: MTransaction,
+    queries: T,
+) -> Result<usize, MError> {
+    let mut count = 0;
+    for query in queries {
+        // A query may consist of multiple statements, and the error of a
+        // statement is only reported when its result set is read. Dropping
+        // the result unread would discard the error of every statement
+        // after the first one.
+        let mut result = transaction.query_iter(query)?;
+        let mut statement = 1;
+        while let Some(result_set) = result.iter() {
+            for row in result_set {
+                if let Err(err) = row {
+                    // The number is only exact without `CALL`, as a stored
+                    // procedure may return more than one result set.
+                    if statement > 1 {
+                        log::error!(
+                            "statement {statement} failed, the statements before it may already be committed: {err}"
+                        );
+                    }
+                    return Err(err);
+                }
+            }
+            statement += 1;
+        }
+        count += 1;
+    }
+    transaction.commit()?;
+    Ok(count)
+}
+
 impl Transaction for Conn {
     type Error = MError;
 
@@ -47,14 +80,8 @@ impl Transaction for Conn {
         &mut self,
         queries: T,
     ) -> Result<usize, Self::Error> {
-        let mut transaction = self.start_transaction(get_tx_opts())?;
-        let mut count = 0;
-        for query in queries {
-            transaction.query_iter(query)?;
-            count += 1;
-        }
-        transaction.commit()?;
-        Ok(count as usize)
+        let transaction = self.start_transaction(get_tx_opts())?;
+        execute_queries(transaction, queries)
     }
 }
 
@@ -65,15 +92,8 @@ impl Transaction for PooledConn {
         &mut self,
         queries: T,
     ) -> Result<usize, Self::Error> {
-        let mut transaction = self.start_transaction(get_tx_opts())?;
-        let mut count = 0;
-
-        for query in queries {
-            transaction.query_iter(query)?;
-            count += 1;
-        }
-        transaction.commit()?;
-        Ok(count as usize)
+        let transaction = self.start_transaction(get_tx_opts())?;
+        execute_queries(transaction, queries)
     }
 }
 
