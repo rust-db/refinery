@@ -62,7 +62,7 @@ pub(crate) fn verify_migrations(
         }
     };
 
-    let mut to_be_applied = Vec::new();
+    let mut to_be_applied: Vec<Migration> = Vec::new();
     // iterate all migration files found on file system and assert that there are not migrations missing:
     // migrations which its version is inferior to the current version on the database, yet were not applied.
     // select to be applied all migrations with version greater than current
@@ -71,7 +71,10 @@ pub(crate) fn verify_migrations(
             .iter()
             .any(|app| app.version() == migration.version())
         {
-            if to_be_applied.contains(&migration) {
+            if to_be_applied
+                .iter()
+                .any(|m| m.version() == migration.version())
+            {
                 return Err(Error::new(Kind::RepeatedVersion(migration), None));
             } else if migration.prefix() == &Type::Versioned
                 && current >= migration.version() as SchemaVersion
@@ -310,6 +313,22 @@ mod tests {
         let remaining = vec![migrations[4].clone()];
         let result = verify_migrations(applied, migrations, true, true).unwrap();
         assert_eq!(remaining, result);
+    }
+
+    #[test]
+    fn verify_migrations_fails_on_repeated_version_with_different_name() {
+        let mut migrations = get_migrations();
+        let repeated =
+            Migration::unapplied("V1__add_cities_table", "CREATE TABLE cities (id int);").unwrap();
+        migrations.push(repeated.clone());
+
+        let err = verify_migrations(vec![], migrations, false, true).unwrap_err();
+        match err.kind() {
+            Kind::RepeatedVersion(m) => {
+                assert_eq!(m, &repeated);
+            }
+            _ => panic!("failed test"),
+        }
     }
 
     #[test]
