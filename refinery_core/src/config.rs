@@ -3,7 +3,8 @@ use crate::Error;
 #[cfg(any(
     feature = "postgres",
     feature = "tokio-postgres",
-    feature = "tiberius-config"
+    feature = "tiberius-config",
+    feature = "mssql-rs-config"
 ))]
 use std::borrow::Cow;
 use std::convert::TryFrom;
@@ -104,7 +105,7 @@ impl Config {
         Ok(config)
     }
 
-    #[cfg(feature = "tiberius-config")]
+    #[cfg(any(feature = "tiberius-config", feature = "mssql-rs-config"))]
     pub fn set_trust_cert(&mut self) {
         self.main.trust_cert = true;
     }
@@ -115,7 +116,8 @@ impl Config {
     feature = "postgres",
     feature = "tokio-postgres",
     feature = "mysql_async",
-    feature = "tiberius-config"
+    feature = "tiberius-config",
+    feature = "mssql-rs-config"
 ))]
 impl Config {
     pub fn db_host(&self) -> Option<&str> {
@@ -238,7 +240,8 @@ impl TryFrom<Url> for Config {
                     feature = "postgres",
                     feature = "tokio-postgres",
                     feature = "mysql_async",
-                    feature = "tiberius-config"
+                    feature = "tiberius-config",
+                    feature = "mssql-rs-config"
                 ))]
                 db_host: url.host_str().map(|r| r.to_string()),
                 #[cfg(any(
@@ -246,7 +249,8 @@ impl TryFrom<Url> for Config {
                     feature = "postgres",
                     feature = "tokio-postgres",
                     feature = "mysql_async",
-                    feature = "tiberius-config"
+                    feature = "tiberius-config",
+                    feature = "mssql-rs-config"
                 ))]
                 db_port: url.port().map(|r| r.to_string()),
                 #[cfg(any(
@@ -254,7 +258,8 @@ impl TryFrom<Url> for Config {
                     feature = "postgres",
                     feature = "tokio-postgres",
                     feature = "mysql_async",
-                    feature = "tiberius-config"
+                    feature = "tiberius-config",
+                    feature = "mssql-rs-config"
                 ))]
                 db_user: Some(url.username().to_string()),
                 #[cfg(any(
@@ -262,7 +267,8 @@ impl TryFrom<Url> for Config {
                     feature = "postgres",
                     feature = "tokio-postgres",
                     feature = "mysql_async",
-                    feature = "tiberius-config"
+                    feature = "tiberius-config",
+                    feature = "mssql-rs-config"
                 ))]
                 db_pass: url.password().map(|r| r.to_string()),
                 #[cfg(any(
@@ -270,7 +276,8 @@ impl TryFrom<Url> for Config {
                     feature = "postgres",
                     feature = "tokio-postgres",
                     feature = "mysql_async",
-                    feature = "tiberius-config"
+                    feature = "tiberius-config",
+                    feature = "mssql-rs-config"
                 ))]
                 db_name: Some(url.path().trim_start_matches('/').to_string()),
                 #[cfg(any(feature = "postgres", feature = "tokio-postgres"))]
@@ -290,7 +297,7 @@ impl TryFrom<Url> for Config {
                         ))
                     }
                 },
-                #[cfg(feature = "tiberius-config")]
+                #[cfg(any(feature = "tiberius-config", feature = "mssql-rs-config"))]
                 trust_cert: url
                     .query_pairs()
                     .collect::<std::collections::HashMap<Cow<'_, str>, Cow<'_, str>>>()
@@ -336,7 +343,8 @@ struct Main {
         feature = "postgres",
         feature = "tokio-postgres",
         feature = "mysql_async",
-        feature = "tiberius-config"
+        feature = "tiberius-config",
+        feature = "mssql-rs-config"
     ))]
     db_host: Option<String>,
     #[cfg(any(
@@ -344,7 +352,8 @@ struct Main {
         feature = "postgres",
         feature = "tokio-postgres",
         feature = "mysql_async",
-        feature = "tiberius-config"
+        feature = "tiberius-config",
+        feature = "mssql-rs-config"
     ))]
     db_port: Option<String>,
     #[cfg(any(
@@ -352,7 +361,8 @@ struct Main {
         feature = "postgres",
         feature = "tokio-postgres",
         feature = "mysql_async",
-        feature = "tiberius-config"
+        feature = "tiberius-config",
+        feature = "mssql-rs-config"
     ))]
     db_user: Option<String>,
     #[cfg(any(
@@ -360,7 +370,8 @@ struct Main {
         feature = "postgres",
         feature = "tokio-postgres",
         feature = "mysql_async",
-        feature = "tiberius-config"
+        feature = "tiberius-config",
+        feature = "mssql-rs-config"
     ))]
     db_pass: Option<String>,
     #[cfg(any(
@@ -368,13 +379,14 @@ struct Main {
         feature = "postgres",
         feature = "tokio-postgres",
         feature = "mysql_async",
-        feature = "tiberius-config"
+        feature = "tiberius-config",
+        feature = "mssql-rs-config"
     ))]
     db_name: Option<String>,
     #[cfg(any(feature = "postgres", feature = "tokio-postgres"))]
     #[cfg_attr(feature = "serde", serde(default))]
     use_tls: bool,
-    #[cfg(feature = "tiberius-config")]
+    #[cfg(any(feature = "tiberius-config", feature = "mssql-rs-config"))]
     #[cfg_attr(feature = "serde", serde(default))]
     trust_cert: bool,
 }
@@ -390,7 +402,8 @@ impl Main {
                 feature = "postgres",
                 feature = "tokio-postgres",
                 feature = "mysql_async",
-                feature = "tiberius-config"
+                feature = "tiberius-config",
+                feature = "mssql-rs-config"
             ))]
             db_host: None,
             #[cfg(any(
@@ -398,7 +411,8 @@ impl Main {
                 feature = "postgres",
                 feature = "tokio-postgres",
                 feature = "mysql_async",
-                feature = "tiberius-config"
+                feature = "tiberius-config",
+                feature = "mssql-rs-config"
             ))]
             db_port: None,
             #[cfg(any(
@@ -406,7 +420,8 @@ impl Main {
                 feature = "postgres",
                 feature = "tokio-postgres",
                 feature = "mysql_async",
-                feature = "tiberius-config"
+                feature = "tiberius-config",
+                feature = "mssql-rs-config"
             ))]
             db_user: None,
             #[cfg(any(
@@ -414,7 +429,8 @@ impl Main {
                 feature = "postgres",
                 feature = "tokio-postgres",
                 feature = "mysql_async",
-                feature = "tiberius-config"
+                feature = "tiberius-config",
+                feature = "mssql-rs-config"
             ))]
             db_pass: None,
             #[cfg(any(
@@ -422,12 +438,13 @@ impl Main {
                 feature = "postgres",
                 feature = "tokio-postgres",
                 feature = "mysql_async",
-                feature = "tiberius-config"
+                feature = "tiberius-config",
+                feature = "mssql-rs-config"
             ))]
             db_name: None,
             #[cfg(any(feature = "postgres", feature = "tokio-postgres"))]
             use_tls: false,
-            #[cfg(feature = "tiberius-config")]
+            #[cfg(any(feature = "tiberius-config", feature = "mssql-rs-config"))]
             trust_cert: false,
         }
     }
@@ -497,6 +514,47 @@ impl TryFrom<&Config> for tiberius::Config {
         tconfig.authentication(tiberius::AuthMethod::sql_server(user, pass));
 
         Ok(tconfig)
+    }
+}
+
+#[cfg(feature = "mssql-rs-config")]
+impl TryFrom<&Config> for mssql_rs::Config {
+    type Error = Error;
+
+    fn try_from(config: &Config) -> Result<Self, Self::Error> {
+        let mut mconfig = mssql_rs::Config::new();
+        if let Some(host) = &config.main.db_host {
+            // IPv6 addresses are enclosed in brackets in URLs, but `mssql_rs` expects them without
+            let host = host
+                .strip_prefix('[')
+                .and_then(|host| host.strip_suffix(']'))
+                .unwrap_or(host);
+            mconfig.host(host);
+        }
+
+        if let Some(port) = &config.main.db_port {
+            let port = port.parse().map_err(|_| {
+                Error::new(
+                    Kind::ConfigError(format!("Couldn't parse value {port} as mssql port")),
+                    None,
+                )
+            })?;
+            mconfig.port(port);
+        }
+
+        // `mssql_rs` defaults to `master`, an empty name selects the default database of the login
+        // instead, which is what `tiberius` does when there is no database set
+        mconfig.database(config.main.db_name.as_deref().unwrap_or(""));
+
+        let user = config.main.db_user.as_deref().unwrap_or("");
+        let pass = config.main.db_pass.as_deref().unwrap_or("");
+
+        if config.main.trust_cert {
+            mconfig.trust_cert();
+        }
+        mconfig.authentication(mssql_rs::AuthMethod::sql_server(user, pass));
+
+        Ok(mconfig)
     }
 }
 
@@ -685,5 +743,48 @@ mod tests {
         std::env::set_var("TEST_DATABASE_URL_INVALID", "this_is_not_a_url");
         let config = Config::from_env_var("TEST_DATABASE_URL_INVALID");
         assert!(config.is_err());
+    }
+
+    #[test]
+    #[cfg(feature = "mssql-rs-config")]
+    fn builds_mssql_rs_config() {
+        let config =
+            Config::from_str("mssql://SA:Passw0rd@example.com:1434/refinery_test?trust_cert=true")
+                .unwrap();
+        let mconfig = mssql_rs::Config::try_from(&config).unwrap();
+        assert_eq!("example.com:1434", mconfig.get_addr());
+
+        let context = mconfig.to_client_context();
+        assert_eq!("refinery_test", context.database);
+        assert_eq!("SA", context.user_name);
+        assert_eq!("Passw0rd", context.password);
+        assert!(context.encryption_options.trust_server_certificate);
+    }
+
+    #[test]
+    #[cfg(feature = "mssql-rs-config")]
+    fn mssql_rs_config_uses_login_default_database_and_validates_cert_by_default() {
+        let config = Config::new(super::ConfigDbType::Mssql);
+        let context = mssql_rs::Config::try_from(&config)
+            .unwrap()
+            .to_client_context();
+        assert_eq!("", context.database);
+        assert!(!context.encryption_options.trust_server_certificate);
+    }
+
+    #[test]
+    #[cfg(feature = "mssql-rs-config")]
+    fn mssql_rs_config_removes_brackets_from_ipv6_host() {
+        let config = Config::from_str("mssql://SA:Passw0rd@[::1]:1434/refinery_test").unwrap();
+        let mconfig = mssql_rs::Config::try_from(&config).unwrap();
+        assert_eq!("tcp:::1,1434", mconfig.datasource_string());
+    }
+
+    #[test]
+    #[cfg(feature = "mssql-rs-config")]
+    fn mssql_rs_config_errors_on_invalid_port() {
+        let config = Config::new(super::ConfigDbType::Mssql).set_db_port("invalid");
+        let err = mssql_rs::Config::try_from(&config).unwrap_err();
+        assert!(matches!(err.kind(), Kind::ConfigError(_)));
     }
 }

@@ -26,6 +26,7 @@ jobs:
       - test-mysql
       - test-mysql-async
       - test-tiberius
+      - test-mssql-rs
       - doc
     steps:
       - run: exit 0
@@ -92,8 +93,15 @@ jobs:
         with:
           toolchain: ${{ matrix.rust }}
       - *rust-cache
-      - run: cd refinery_core && cargo test --all-features -- --test-threads 1
-      - run: cd refinery && cargo build --all-features
+      # mssql-rs requires a newer Rust version than our MSRV, so there we enable every other feature
+      - if: matrix.rust == 'stable' || matrix.rust == 'nightly'
+        run: cd refinery_core && cargo test --all-features -- --test-threads 1
+      - if: matrix.rust == 'stable' || matrix.rust == 'nightly'
+        run: cd refinery && cargo build --all-features
+      - if: matrix.rust != 'stable' && matrix.rust != 'nightly'
+        run: cd refinery_core && cargo test --features "mysql_async,postgres-tls,rusqlite-bundled,serde,tiberius-config,tokio-postgres-tls,tokio-postgres-rustls,toml,int8-versions,mysql" -- --test-threads 1
+      - if: matrix.rust != 'stable' && matrix.rust != 'nightly'
+        run: cd refinery && cargo build --features "rusqlite-bundled,postgres-tls,mysql,tokio-postgres-tls,tokio-postgres-rustls,mysql_async,tiberius-config,serde,toml,enums,int8-versions"
       - run: cd refinery_macros && cargo test --all-features
       - run: cd refinery_cli && cargo test
 
@@ -234,6 +242,26 @@ jobs:
       - name: add refinery CLI to PATH
         run: echo "${{ github.workspace }}/target/debug" >> "$GITHUB_PATH"
       - run: cd refinery && cargo test --features tiberius-config --test tiberius -- --test-threads 1
+
+  test-mssql-rs:
+    name: Test mssql-rs
+    strategy:
+      matrix:
+        # mssql-rs requires a newer Rust version than our MSRV
+        rust: [stable, nightly]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: potatoqualitee/mssqlsuite@v1.8
+        with:
+          install: sqlengine, sqlpackage
+          sa-password: Passw0rd
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+      - *rust-cache
+      - run: cd refinery && cargo test --features mssql-rs-config --test mssql_rs -- --test-threads 1
+      - run: cd refinery && cargo test --features mssql-rs-config,int8-versions --test mssql_rs -- --test-threads 1
 
   doc:
     name: Build docs

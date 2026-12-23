@@ -31,3 +31,6 @@ pub use mysql_async;
 
 #[cfg(feature = "tiberius")]
 pub use tiberius;
+
+#[cfg(feature = "mssql-rs")]
+pub use mssql_rs;

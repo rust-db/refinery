@@ -8,7 +8,8 @@ use crate::Migration;
     feature = "rusqlite",
     feature = "tokio-postgres",
     feature = "mysql_async",
-    feature = "tiberius-config"
+    feature = "tiberius-config",
+    feature = "mssql-rs-config"
 ))]
 use crate::{
     config::ConfigDbType,
@@ -121,7 +122,7 @@ macro_rules! with_connection {
                 }
             }
             ConfigDbType::Mssql => {
-                panic!("tried to synchronously migrate from config for a mssql database, but tiberius is an async driver");
+                panic!("tried to synchronously migrate from config for a mssql database, but the mssql drivers are async only");
             }
         }
     }
@@ -130,7 +131,8 @@ macro_rules! with_connection {
 #[cfg(any(
     feature = "tokio-postgres",
     feature = "mysql_async",
-    feature = "tiberius-config"
+    feature = "tiberius-config",
+    feature = "mssql-rs-config"
 ))]
 macro_rules! with_connection_async {
     ($config: ident, $op: expr) => {
@@ -223,6 +225,7 @@ macro_rules! with_connection_async {
             }
             ConfigDbType::Mssql => {
                 cfg_if::cfg_if! {
+                    // tiberius takes precedence, so that enabling mssql-rs doesn't change the driver already in use
                     if #[cfg(feature = "tiberius-config")] {
                         use tiberius::{Client, Config};
                         use tokio::net::TcpStream;
@@ -238,8 +241,18 @@ macro_rules! with_connection_async {
                             .migration_err("could not connect to database", None)?;
 
                         $op(client).await
+                    } else if #[cfg(feature = "mssql-rs-config")] {
+                        let config = mssql_rs::Config::try_from(&*$config)?;
+                        // boxed as the future is deeply nested, see `drivers::mssql_rs`
+                        let connect: std::pin::Pin<Box<dyn std::future::Future<Output = _> + Send + '_>> =
+                            Box::pin(mssql_rs::Client::connect(&config));
+                        let client = connect
+                            .await
+                            .migration_err("could not connect to database", None)?;
+
+                        $op(client).await
                     } else {
-                        panic!("tried to migrate async from config for a mssql database, but tiberius-config feature was not enabled!");
+                        panic!("tried to migrate async from config for a mssql database, but neither tiberius-config nor mssql-rs-config feature was enabled!");
                     }
                 }
             }
@@ -308,7 +321,8 @@ impl crate::Migrate for Config {
 #[cfg(any(
     feature = "mysql_async",
     feature = "tokio-postgres",
-    feature = "tiberius-config"
+    feature = "tiberius-config",
+    feature = "mssql-rs-config"
 ))]
 impl crate::AsyncMigrate for Config {
     async fn get_last_applied_migration(

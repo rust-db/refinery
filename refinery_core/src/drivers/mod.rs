@@ -16,5 +16,8 @@ pub mod mysql;
 #[cfg(feature = "tiberius")]
 pub mod tiberius;
 
+#[cfg(feature = "mssql-rs")]
+pub mod mssql_rs;
+
 #[cfg(feature = "config")]
 mod config;

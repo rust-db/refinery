@@ -23,8 +23,8 @@ Powerful SQL migration toolkit for Rust.
 Refinery strives to make running migrations for different databases as easy as possible.
 It works by running your migrations on a provided database connection, either by embedding them on your Rust code, or via the [refinery_cli].
 
-Currently [`postgres`](https://crates.io/crates/postgres), [`tokio-postgres`](https://crates.io/crates/tokio-postgres) , [`mysql`](https://crates.io/crates/mysql), [`mysql_async`](https://crates.io/crates/mysql_async), [`rusqlite`](https://crates.io/crates/rusqlite) and [`tiberius`](https://github.com/prisma/tiberius) are supported.
-If you are using a driver that is not yet supported, namely [`SQLx`](https://github.com/launchbadge/sqlx) you can run migrations providing a [`Config`](https://docs.rs/refinery/latest/refinery/config/struct.Config.html) instead of the connection type, as `Config` impl's `Migrate`. You will still need to provide the `postgres`/`mysql`/`rusqlite`/`tiberius` driver as a feature for [`Runner::run`](https://docs.rs/refinery/latest/refinery/struct.Runner.html#method.run) and `tokio-postgres`/`mysql_async` for [`Runner::run_async`](https://docs.rs/refinery/latest/refinery/struct.Runner.html#method.run_async).
+Currently [`postgres`](https://crates.io/crates/postgres), [`tokio-postgres`](https://crates.io/crates/tokio-postgres) , [`mysql`](https://crates.io/crates/mysql), [`mysql_async`](https://crates.io/crates/mysql_async), [`rusqlite`](https://crates.io/crates/rusqlite), [`tiberius`](https://github.com/prisma/tiberius) and [`mssql-rs`](https://crates.io/crates/mssql-rs) are supported.
+If you are using a driver that is not yet supported, namely [`SQLx`](https://github.com/launchbadge/sqlx) you can run migrations providing a [`Config`](https://docs.rs/refinery/latest/refinery/config/struct.Config.html) instead of the connection type, as `Config` impl's `Migrate`. You will still need to provide the `postgres`/`mysql`/`rusqlite` driver as a feature for [`Runner::run`](https://docs.rs/refinery/latest/refinery/struct.Runner.html#method.run) and `tokio-postgres`/`mysql_async`/`tiberius-config`/`mssql-rs-config` for [`Runner::run_async`](https://docs.rs/refinery/latest/refinery/struct.Runner.html#method.run_async).
 `refinery` works best with [`Barrel`](https://crates.io/crates/barrel) but you can also have your migrations in `.sql` files or use any other Rust crate for schema generation.
 
 ## Usage
@@ -37,6 +37,8 @@ If you are using a driver that is not yet supported, namely [`SQLx`](https://git
 
 NOTE:
 
+- For SQL Server, if both the `tiberius-config` and `mssql-rs-config` features are enabled, `Config` connects using `tiberius`.
+- `mssql-rs` encrypts the connection and validates the certificate of the server by default, while `tiberius` only does so if one of its TLS features is enabled. Set `trust_cert` to connect to servers with a self-signed certificate.
 - By default, migration version numbers are restricted to `i32` (signed, 32-bit integers).
 - If you enable the `int8-versions` feature, this restriction is lifted to being able to use `i64`s for your migration version numbers.
   Bear in mind that this feature must be enabled *before* you start using refinery on a given database.
@@ -136,6 +138,7 @@ Notable external database drivers:
 ## MSRV
 
 refinery aims to support stable Rust, the previous Rust version, and nightly.
+The `mssql-rs` and `mssql-rs-config` features require at least Rust 1.95.
 
 ## Contributing
 
