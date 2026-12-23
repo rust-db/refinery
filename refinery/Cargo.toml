@@ -26,6 +26,9 @@ tokio-postgres-rustls = ["tokio-postgres", "refinery-core/tokio-postgres-rustls"
 mysql_async = ["refinery-core/mysql_async", "config"]
 tiberius = ["refinery-core/tiberius", "config"]
 tiberius-config = ["refinery-core/tiberius", "refinery-core/tiberius-config", "config"]
+# requires Rust 1.95
+mssql-rs = ["refinery-core/mssql-rs", "config"]
+mssql-rs-config = ["refinery-core/mssql-rs-config", "config"]
 serde = ["refinery-core/serde"]
 toml = ["refinery-core/toml"]
 enums = ["refinery-macros/enums"]
